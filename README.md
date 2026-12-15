@@ -1,14 +1,54 @@
-# Catálogo de jogos
+# Catálogo de jogos | Java e PostgreSQL
 
-Aplicação acadêmica em Java para cadastrar, consultar, listar, atualizar preços e excluir jogos em um banco PostgreSQL. A interface opera pelo terminal. O código está separado em model, view, controller e DAO, com JDBC e consultas parametrizadas.
+[![CI](https://github.com/lipelixoxs/catalogo-jogos-java/actions/workflows/ci.yml/badge.svg)](https://github.com/lipelixoxs/catalogo-jogos-java/actions/workflows/ci.yml)
 
-## Executar localmente
+Aplicação acadêmica de terminal para gerenciamento de jogos, desenvolvida no contexto do curso Técnico em Informática do IFMS.
 
-1. Instale JDK 17 ou superior, Maven e PostgreSQL.
-2. Crie um banco chamado lojadegames e execute o script sql/schema.sql nele.
-3. Defina a senha local em uma variável de ambiente DB_PASSWORD; opcionalmente ajuste DB_URL e DB_USER.
-4. Execute:
+## Funcionalidades
 
-       mvn compile exec:java
+Cadastro de jogos, consulta por ID, listagem, atualização de preço e exclusão. Os dados são persistidos no PostgreSQL via JDBC; as consultas do DAO usam parâmetros.
 
-O pom.xml, o esquema SQL e a configuração por variáveis de ambiente foram adicionados para tornar o exercício original mais reproduzível. A compilação e a integração com PostgreSQL ainda precisam ser validadas nesta versão. Projeto acadêmico, não destinado a produção.
+## Arquitetura
+
+~~~mermaid
+flowchart LR
+    CLI[View / terminal] --> C[Controller]
+    C --> D[DAO]
+    D --> JDBC[ConnectionFactory / JDBC]
+    JDBC --> DB[(PostgreSQL)]
+    C --> M[Model Jogo]
+    D --> M
+~~~
+
+~~~mermaid
+erDiagram
+    JOGO {
+        int id PK
+        string nome
+        string genero
+        decimal preco
+        string plataforma
+    }
+~~~
+
+## Executar
+
+Requisitos: JDK 17+, Maven e PostgreSQL.
+
+1. Crie o banco lojadegames e execute sql/schema.sql nele.
+2. Configure DB_PASSWORD no ambiente; DB_URL e DB_USER são opcionais.
+3. Execute mvn compile exec:java.
+
+| Variável | Valor padrão |
+| --- | --- |
+| DB_URL | jdbc:postgresql://localhost:5432/lojadegames |
+| DB_USER | postgres |
+| DB_PASSWORD | Sem padrão; defina localmente |
+
+## Qualidade e limites
+
+A CI compila o projeto, cria um banco PostgreSQL temporário e verifica cadastro, busca, listagem, atualização de preço e exclusão por meio do menu. O esquema SQL, Maven e a configuração externa de senha foram adicionados durante a curadoria. Não é uma aplicação de produção; entradas inválidas e outros cenários ainda precisam de testes.
+
+## English summary
+
+Java command-line game catalog with MVC/DAO, JDBC and PostgreSQL. The CI workflow exercises basic CRUD operations against a disposable database.
