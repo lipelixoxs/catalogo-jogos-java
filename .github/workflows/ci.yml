@@ -1,0 +1,35 @@
+name: Java PostgreSQL integration
+on: [push, pull_request]
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: test-only
+          POSTGRES_DB: lojadegames
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGPASSWORD: test-only
+      DB_PASSWORD: test-only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: psql -h localhost -U postgres -d lojadegames -v ON_ERROR_STOP=1 -f sql/schema.sql
+      - run: |
+          printf '1\nJogoTeste\nRPG\n40\nPC\n2\n1\n3\n4\n1\n55\n0\n' | mvn -B compile exec:java
+          result=$(psql -h localhost -U postgres -d lojadegames -Atc "select preco from jogo where nome='JogoTeste'")
+          test "$result" = "55.00"
+          printf '5\n1\n0\n' | mvn -B exec:java
+          test "$(psql -h localhost -U postgres -d lojadegames -Atc 'select count(*) from jogo')" = "0"
