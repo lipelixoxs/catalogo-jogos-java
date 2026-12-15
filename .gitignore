@@ -1,0 +1,13 @@
+target/
+build/
+dist/
+out/
+*.class
+*.exe
+*.o
+*.jar
+.env
+.env.local
+nbproject/private/
+.idea/
+.vscode/

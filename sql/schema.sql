@@ -1,0 +1,7 @@
+CREATE TABLE jogo (
+    id SERIAL PRIMARY KEY,
+    nome VARCHAR(150) NOT NULL,
+    genero VARCHAR(100) NOT NULL,
+    preco NUMERIC(12,2) NOT NULL,
+    plataforma VARCHAR(100) NOT NULL
+);
